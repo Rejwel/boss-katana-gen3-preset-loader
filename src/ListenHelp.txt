@@ -1,0 +1,13 @@
+FROM A MEASUREMENT TO SETTINGS
+
+listen_to_song and listen_to_pc measure everything that plays in the passage, so the numbers lean towards the bass, the drums and the voice. Ten seconds with the guitar alone tell you more than the whole chorus. Let what is known about the recording decide the amp and the pedals, and the measurement the details:
+
+- Gain can't be measured here. Decide it from what is known about the player and the amp.
+- Echo: when a repeat was found, take its time for delay. It can also be the drums, so doubt it when it equals a beat. No repeat found doesn't mean no echo, tape and modulated ones are missed. For a player who uses echo in time with the song, the dotted eighth or the quarter of the measured tempo is a good guess. That tempo may be half or double, so pick the time that suits the player.
+- Top end: where the sound falls off says how dark the guitar is. A guitar speaker ends around 5 to 6 kHz. If the passage drops much earlier, lower treble and presence or set eq high cut. Cymbals make a dark guitar look bright.
+- Middle: much 500 Hz to 2 kHz compared with the neighbours means middle 60 and up, a hollow there means 40 to 50 and maybe eq lowmid 500 -3.
+- Trust the top end and the middle only where the guitar plays alone. Start from the usual values and move treble, presence or middle by about 5 for every 3 dB.
+- Bottom: the lowest band is mostly bass guitar and kick drum. Don't raise bass because of it.
+- Ringing on: that time includes the strings, so set the reverb shorter, unless the chord was muted. A long tail is a HALL or PLATE, a short one a ROOM.
+
+Say what you measured, what you knew and what you guessed. The player's ears decide, so offer the next step: more or less gain, brighter or darker, more or less echo.
