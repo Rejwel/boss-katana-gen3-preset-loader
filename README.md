@@ -4,9 +4,8 @@
 
 Click a preset on your PC and your Katana Gen 3 plays it, over Bluetooth or a USB cable. The channels in the amp stay as they were until you press save, so you can click through the whole list and change nothing. No importing in the phone app.
 
-<!-- STATUS: delete this note after the test on a real amp -->
-> [!NOTE]
-> The program hasn't met a real amp yet, only a pretend one, so there is no release to download so far. If you build it yourself before this note is gone, back up your channels in Tone Studio first.
+<!-- STATUS: delete this after the test on a real amp -->
+**It hasn't met a real amp yet**, only the pretend one I test it with. Back up your channels in Tone Studio before you let it save anything.
 
 <img src="docs/img/clicking.gif" width="100%" alt="Clicking through presets in the program. The knobs on the screen turn to the new settings.">
 

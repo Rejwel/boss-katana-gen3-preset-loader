@@ -7,6 +7,7 @@ Bluetooth: plug the BT-DUAL into the amp, leave its button alone, close the BOSS
 USB: install the KATANA3 driver from boss.info, close Tone Studio.
 
 Click a preset and the amp plays it. Nothing is saved in the amp until you press "Save here".
+This version hasn't met a real amp yet, so back up your channels in Tone Studio before you save anything with it.
 
 Claude or another AI on your PC can add presets for you: "Add a preset", then "Let an AI add presets itself".
 
