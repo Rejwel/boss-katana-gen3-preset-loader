@@ -1,0 +1,6 @@
+- The first version. Click a preset and the amp plays it, nothing is saved until you press *Save here*.
+- Works over Bluetooth with the BT-DUAL, or over USB with BOSS's driver.
+- Comes with eighteen presets for humbuckers. Add your own as text, or drop in a `.tsl` from Tone Exchange.
+- An AI can write presets into your list: name a song, or play it on the PC and let it listen. The program is an MCP server when you start it with `--mcp`.
+- When you save to a channel, the sound that was there is kept on your PC.
+- Unpack the zip before you start it. Windows may warn you, because the file isn't signed.
