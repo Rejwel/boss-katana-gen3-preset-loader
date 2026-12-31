@@ -1,0 +1,107 @@
+How to write a preset for the BOSS KATANA Gen 3 guitar amp.
+
+A preset is plain text: a name in square brackets, then one line for each part of the sound. This is a whole one:
+
+```
+[Another Brick]
+# Gilmour: a Les Paul with P-90s, neck pickup, straight into the desk, lots of compression, then a Mesa Boogie.
+about    Pink Floyd, the solo from part 2, little gain with a lot of compression and reverb.
+guitar   neck
+amp      Pushed, gain 50, volume 44, bass 46, middle 62, treble 60, presence 48
+booster  BLUES DRIVE, drive 12, tone 0, bottom 0, level 62, off
+mod      COMP, type BOSS COMP, sustain 62, attack 65, level 42
+chain    mod, booster, fx, amp
+eq in    lowmid 250 -4, highmid 2500 3
+delay    DIGITAL, 440 ms, feedback 36, level 26, high cut 5000
+reverb   HALL, 2.6 s, level 36
+ns       15
+```
+
+RULES
+
+- A line is a key and then values with commas between them. The keys, names and ranges below are all there is, anything else is an error.
+- Numbers are whole and go from 0 to 100 unless it says otherwise. 55 is a knob at 5.5. The time of a reverb has a decimal point: 2.6 s.
+- Leave out what you don't need. An effect without a line is off, a setting you don't mention stays where it starts.
+- "off" at the end of an effect's line sets it up but leaves it switched off. The player turns it on with its button on the amp, so this is how you give somebody a boost or an echo for the solo.
+- A line that starts with # is a comment.
+
+LINES
+
+[Name]   up to 16 plain characters without accents, that is all the amp can show. Only the name has this limit
+about    one short, plain sentence in English: what it is for and what the buttons do
+opis     the same in proper Polish, with all its letters: ą, ę, ł, ż. One of the two is enough, choose opis for somebody who writes in Polish
+guitar   what to set on the guitar itself. The pickup first: neck, both, bridge or "neck or bridge". "both" is the switch in the middle, "neck or bridge" means that either will do. Then, only where it matters, volume and tone from 0 to 10 and the tuning: neck, volume 7, tone 6, tuning Eb
+amp      type, gain, volume, bass, middle, treble, presence. Put "variation" after the type for the second version of that amp
+booster  type, drive (0 to 120), tone (-50 to 50), bottom (-50 to 50), level
+mod      one effect and its settings, see EFFECTS
+fx       another effect, the same way
+delay    type, time (1 to 2000 ms), feedback, level (0 to 120), high cut
+reverb   type, time (0.1 to 10 s), level, pre delay (0 to 500), low cut, high cut
+eq       equalizer after the amp: low cut, low, lowmid, highmid, high, high cut, level. The gains are dB from -20 to 20. lowmid and highmid take a frequency and a gain: lowmid 250 -2, highmid 2500 3. "lowmid q 2" makes the band narrower
+eq in    the same before the amp
+ns       noise gate: a threshold, and "release" when it has to close faster or slower than 50: 45, release 30. "ns off" turns it off
+chain    what the guitar goes through on the way to the amp. Leave it out for the usual booster, mod, fx, amp
+
+NAMES
+
+amp: Acoustic, Clean, Pushed, Crunch, Lead, Brown
+booster: MID BOOST, CLEAN BOOST, TREBLE BOOST, CRUNCH OD, NATURAL OD, WARM OD, FAT DS, METAL DS, OCT FUZZ, BLUES DRIVE, OVERDRIVE, T-SCREAM, TURBO OD, DISTORTION, RAT, GUV DS, DST+, METAL ZONE, '60S FUZZ, MUFF FUZZ, HM-2, METAL CORE, CENTA OD
+delay: DIGITAL, PAN, STEREO, ANALOG, TAPE ECHO, REVERSE, MODULATE, SDE-3000
+reverb: PLATE, ROOM, HALL, SPRING, MODULATE
+chain: "booster, amp, mod, fx" or "booster, mod, amp, fx" or "booster, mod, fx, amp" or "booster, mod, fx, delay, amp" or "mod, booster, amp, fx" or "mod, booster, fx, amp" or "mod, booster, fx, delay, amp" or "mod, fx, booster, amp" or "mod, fx, booster, delay, amp"
+frequencies: 20, 25, 31.5, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300, 8000, 10000. low cut takes 20 to 800 or flat, high cut 630 to 10000, 12500 or flat
+q: 0.5, 1, 2, 4, 8, 16
+
+EFFECTS
+
+For mod and fx, with the values they start from. Write only the ones you change.
+
+T.WAH: mode BPF (or LPF), polarity UP (or DOWN), sens 50, freq 35, peak 35, level 50, mix 0
+AUTO WAH: mode BPF (or LPF), freq 35, peak 50, rate 50, depth 60, level 50, mix 0
+PEDAL WAH: wah type CRY WAH (or VO WAH, FAT WAH, LIGHT WAH, 7STRING WAH, RESO WAH), pedal position 100, pedal min 0, pedal max 100, level 100, mix 0
+WAH 95E: pedal position 100, pedal min 0, pedal max 100, level 100, mix 0
+COMP: type BOSS COMP (or HI-BAND, LIGHT, D-COMP, ORANGE, FAT, MILD), sustain 50, attack 50, tone 0 (-50 to 50), level 50
+LIMITER: type BOSS LIMITER (or RACK 160D, VTG RACK U), attack 0, threshold 30, ratio 11 (0 to 17), release 10, level 30
+GRAPHIC EQ: 31hz 0, 62hz 0, 125hz 0, 250hz 0, 500hz 0, 1khz 0, 2khz 0, 4khz 0, 8khz 0, 16khz 0, level 0 (all -20 to 20)
+PARAMETRIC EQ: low cut flat, low 0, lowmid 400 0, lowmid q 1, highmid 4000 0, highmid q 1, high 0, high cut flat, level 0 (ranges as in eq)
+GUITAR SIM: type S->H (or H->S, H->HF, S->HOLLOW, H->HOLLOW, S->AC, H->AC, P->AC), low 0 (-50 to 50), high 0 (-50 to 50), level 50, body 50. S is a single coil, H a humbucker, AC an acoustic, P a piezo
+AC.GUITAR SIM: high 0 (-50 to 50), body 50, low 0 (-50 to 50), level 50
+AC.PROCESSOR: type 1 (0 to 3), bass 0, middle 0, middle freq 800, treble 0, presence 0 (all four -50 to 50), level 50
+SLOW GEAR: sens 45, rise time 50, level 60
+WAVE SYNTH: wave 0 (or 1), cutoff 40, resonance 30, filter sens 40, filter decay 50, filter depth 50, synth level 25, mix 0
+OCTAVE: range 0 (0 to 3), level 62, mix 100
+HEAVY OCTAVE: 1oct level 50, 2oct level 0, mix 100
+PITCH SHIFTER: voice 1VOICE (or 2VOICE), pitch1 0 (-24 to 24), fine1 10 (-50 to 50), pre delay1 0 (0 to 300), level1 70, mode1 1 (0 to 3), pitch2 0, fine2 -10, pre delay2 0, level2 70, mode2 1, feedback1 0, mix 100
+HARMONIST: voice 1 (0 or 1), harmony1 12 (0 to 29), pre delay1 0 (0 to 300), level1 70, harmony2 7, pre delay2 0, level2 80, feedback1 0, mix 100
+PEDAL BEND: pitch 12 (-24 to 24), pedal position 50, level 100, mix 0
+CHORUS: low rate 43, low depth 46, low level 75, low pre delay 3 (0 to 80), high rate 33, high depth 48, high level 65, high pre delay 3 (0 to 80), xover freq 4 (0 to 16), mix 80
+DC-30: select CHORUS (or ECHO), input volume 50, chorus intensity 50, echo repeat rate 400 (40 to 600), echo intensity 50, echo volume 100, tone 50, output 0 (or 1)
+PHASER: type 4STAGE (or 8STAGE, 12STAGE, BiPHASE), rate 70, depth 40, manual 55, resonance 0, step rate -1 (-1 to 100), level 100, mix 0
+PHASER 90E: script 1 (or 0), speed 50
+FLANGER: rate 31, depth 40, manual 82, resonance 50, low cut 0 (0 to 10), level 60, mix 0
+FLANGER 117E: manual 45, width 50, speed 50, regen 80
+UNI-V: rate 70, depth 60, level 100
+ROTARY: rate 85, depth 60, level 50
+TREMOLO: wave shape 70, rate 85, depth 65, level 50
+VIBRATO: rate 80, depth 45, level 50
+SLICER: pattern 0 (0 to 19), rate 50, trigger sens 50, level 50, mix 0
+RING MOD: mode 0 (or 1), frequency 50, level 100, mix 100
+HUMANIZER: mode 1 (or 0), vowel1 0 (0 to 4), vowel2 2 (0 to 4), sens 50, rate 80, depth 100, manual 50, level 100
+
+GOOD VALUES
+
+These work for a guitar with humbuckers on a KATANA-50. Single coils need a bit more gain.
+
+- gain: Clean 30 to 45, Pushed 45 to 75, Crunch 35 to 60, Lead 58 to 66, Brown 55 to 70. Humbuckers are hot, so stay in the lower half.
+- volume, so that all presets are about equally loud: Clean 65 to 70, Pushed and Crunch around 40, Lead 30 to 34, Brown around 27.
+- bass 40 to 56 and less on the neck pickup, middle 50 to 76, treble 48 to 62, presence 38 to 50.
+- a booster that only pushes the amp: drive 5 to 25, level 58 to 70. As the main distortion: drive 30 to 60.
+- ns 12 to 20 for clean and crunch, 25 to 35 with gain, 45 to 50 for metal. Too much of it eats quiet notes.
+- reverb for riffs: ROOM, level 10 to 26. For solos: HALL or PLATE, level 28 to 44. Echo: level 22 to 36.
+- with a lot of gain: eq low cut 63 to 80, high cut 8000. A boomy neck pickup: lowmid 250 -2.
+- humbuckers get brighter for clean sounds with GUITAR SIM, type H->S.
+- the KATANA-50 has no contour and no cabinet resonance, so advice for the bigger models doesn't fit. Shape the middle and the top with eq.
+
+FOR A SONG
+
+First find out what it was recorded with: the guitar and pickup, the amp, the pedals and the tuning. Put that in a comment under the name, like in the example. If you can't find something out, say so there and don't make it up. The amp in the preset should be the type that comes closest, for example Crunch for a cranked Marshall.
