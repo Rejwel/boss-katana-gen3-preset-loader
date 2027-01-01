@@ -187,7 +187,7 @@ namespace KatanaLoader
             string help = Embedded("ChatHelp.txt");
             foreach (var name in Layout.Amps.Concat(Layout.Boosters).Concat(Layout.Delays).Concat(Layout.Reverbs).Concat(Layout.Chains))
                 Check(help.Contains(name), "the text for chats lacks " + name);
-            Same(Recipe.Read(Recipe.Clean(help)).Count, 1, "the example in it");
+            Same(Recipe.Read(Recipe.Clean(help)).Count, 6, "the examples in it");
 
             // Every effect with the values it starts from: "COMP: type BOSS COMP (or HI-BAND...), sustain 50"
             var lines = help.Split('\n').Select(l => Regex.Replace(l, @" ?\([^)]*\)|\. .*|\r", "")).ToList();

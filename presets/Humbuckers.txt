@@ -8,9 +8,9 @@
 about    Chords, arpeggios and ballads, BOOSTER adds a little dirt and DELAY an echo.
 opis     Akordy, arpeggia i ballady, BOOSTER daje lekki brud, a DELAY echo.
 guitar   both
-amp      Clean, gain 34, volume 70, bass 50, middle 52, treble 58, presence 50
+amp      Clean, gain 44, volume 96, bass 50, middle 52, treble 58, presence 50
 booster  BLUES DRIVE, drive 14, tone 0, bottom 5, level 58, off
-mod      COMP, type BOSS COMP, sustain 38, attack 55, level 40
+mod      COMP, type BOSS COMP, sustain 38, attack 55, level 60
 fx       GUITAR SIM, type H->S
 delay    ANALOG, 420 ms, feedback 22, level 28, off
 reverb   HALL, 2.6 s, level 30
@@ -20,7 +20,7 @@ ns       12
 about    Cleans up with the guitar volume on 6 and bites on 10, BOOSTER is for solos.
 opis     Z VOLUME w gitarze na 6 jest czysto, na 10 gryzie, a BOOSTER jest na solo.
 guitar   neck
-amp      Pushed, gain 56, volume 42, bass 52, middle 62, treble 54, presence 46
+amp      Pushed, gain 56, volume 57, bass 52, middle 62, treble 54, presence 46
 booster  BLUES DRIVE, drive 18, tone 0, bottom 5, level 66, off
 delay    ANALOG, 340 ms, feedback 15, level 22, off
 reverb   SPRING, 2.4 s, level 30
@@ -31,7 +31,7 @@ ns       12
 about    Classic rock chords and riffs, BOOSTER for solos.
 opis     Klasyczny rock, akordy i riffy, BOOSTER na solo.
 guitar   bridge
-amp      Crunch, gain 48, volume 40, bass 52, middle 62, treble 56, presence 46
+amp      Crunch, gain 48, volume 54, bass 52, middle 62, treble 56, presence 46
 booster  CENTA OD, drive 14, tone 5, bottom 0, level 66, off
 delay    ANALOG, 380 ms, feedback 20, level 26, off
 reverb   ROOM, 1.4 s, level 24
@@ -41,7 +41,7 @@ ns       20
 about    Heavier, but you still hear every string, BOOSTER and DELAY for solos.
 opis     Mocniej, ale dalej słychać każdą strunę, BOOSTER i DELAY na solo.
 guitar   bridge
-amp      Brown, gain 62, volume 28, bass 54, middle 60, treble 58, presence 48
+amp      Brown, gain 62, volume 38, bass 54, middle 60, treble 58, presence 48
 booster  T-SCREAM, drive 10, tone 5, bottom -5, level 66, off
 delay    ANALOG, 400 ms, feedback 22, level 30, off
 reverb   PLATE, 1.6 s, level 22
@@ -52,7 +52,7 @@ ns       35
 about    Long singing notes with an echo, a bit louder than the rest.
 opis     Długie, śpiewne dźwięki z echem, trochę głośniej od reszty.
 guitar   neck or bridge
-amp      Lead, gain 62, volume 34, bass 50, middle 66, treble 52, presence 44
+amp      Lead, gain 62, volume 46, bass 50, middle 66, treble 52, presence 44
 booster  T-SCREAM, drive 10, tone 0, bottom 0, level 60
 delay    ANALOG, 420 ms, feedback 28, level 36
 reverb   HALL, 2.8 s, level 28
@@ -63,7 +63,7 @@ ns       38
 about    Power chords with almost no reverb.
 opis     Powerchordy prawie bez pogłosu.
 guitar   bridge
-amp      Crunch, variation, gain 62, volume 38, bass 54, middle 56, treble 60, presence 50
+amp      Crunch, variation, gain 62, volume 51, bass 54, middle 56, treble 60, presence 50
 booster  OVERDRIVE, drive 12, tone 0, bottom 0, level 66, off
 reverb   ROOM, 0.8 s, level 12
 eq       low cut 63, high cut 8000
@@ -73,7 +73,7 @@ ns       30
 about    Short tight palm mutes and silence between the riffs.
 opis     Krótkie, ciasne tłumienie i cisza między riffami.
 guitar   bridge
-amp      Brown, variation, gain 60, volume 27, bass 52, middle 50, treble 60, presence 50
+amp      Brown, variation, gain 60, volume 36, bass 52, middle 50, treble 60, presence 50
 booster  T-SCREAM, drive 6, tone 12, bottom -15, level 70
 reverb   ROOM, 0.8 s, level 10
 eq       low cut 80, lowmid 400 -3, high cut 8000
@@ -83,7 +83,7 @@ ns       48, release 15
 about    Stoner and doom, a Big Muff into a slightly dirty amp, likes low tunings.
 opis     Stoner i doom, Big Muff w lekko brudny wzmak, lubi niskie strojenie.
 guitar   neck
-amp      Crunch, gain 42, volume 37, bass 56, middle 64, treble 50, presence 40
+amp      Crunch, gain 42, volume 50, bass 56, middle 64, treble 50, presence 40
 booster  MUFF FUZZ, drive 45, tone -5, bottom 5, level 56
 reverb   ROOM, 1.6 s, level 20
 ns       35
@@ -95,7 +95,7 @@ ns       35
 about    Guns N' Roses, BOOSTER and DELAY for the solo.
 opis     Guns N' Roses, BOOSTER i DELAY na solo.
 guitar   neck, tone 7, tuning Eb
-amp      Brown, gain 60, volume 28, bass 48, middle 68, treble 62, presence 50
+amp      Brown, gain 60, volume 38, bass 48, middle 68, treble 62, presence 50
 booster  T-SCREAM, drive 12, tone 0, bottom 0, level 64, off
 delay    ANALOG, 380 ms, feedback 18, level 26, off
 reverb   PLATE, 2.6 s, level 38
@@ -107,7 +107,7 @@ ns       25
 about    AC/DC, little gain and dry, BOOSTER for the solo.
 opis     AC/DC, mało gainu i sucho, BOOSTER na solo.
 guitar   bridge, volume 8
-amp      Crunch, gain 42, volume 42, bass 50, middle 64, treble 60, presence 50
+amp      Crunch, gain 42, volume 57, bass 50, middle 64, treble 60, presence 50
 booster  TREBLE BOOST, drive 8, tone 0, bottom 0, level 62, off
 reverb   ROOM, 0.9 s, level 14
 ns       15
@@ -117,7 +117,7 @@ ns       15
 about    Led Zeppelin, BOOSTER for the solo.
 opis     Led Zeppelin, BOOSTER na solo.
 guitar   bridge
-amp      Crunch, gain 54, volume 40, bass 50, middle 68, treble 58, presence 48
+amp      Crunch, gain 54, volume 54, bass 50, middle 68, treble 58, presence 48
 booster  OVERDRIVE, drive 20, tone 0, bottom 0, level 66, off
 delay    TAPE ECHO, 320 ms, feedback 20, level 30, off
 reverb   ROOM, 1.8 s, level 26
@@ -128,7 +128,7 @@ ns       20
 about    Gary Moore, halfway through the second solo go to the bridge with everything on 10.
 opis     Gary Moore, w połowie drugiej solówki przełącz na mostek i daj wszystko na 10.
 guitar   neck, tone 6
-amp      Crunch, gain 40, volume 42, bass 40, middle 76, treble 60, presence 50
+amp      Crunch, gain 40, volume 57, bass 40, middle 76, treble 60, presence 50
 booster  GUV DS, drive 38, tone 0, bottom 0, level 58
 delay    ANALOG, 440 ms, feedback 24, level 26
 reverb   HALL, 3.2 s, level 36
@@ -139,7 +139,7 @@ ns       30
 about    Dire Straits, fade the notes in with the guitar volume.
 opis     Dire Straits, dźwięki wprowadzaj gałką VOLUME w gitarze.
 guitar   neck, volume 7, tone 6
-amp      Pushed, gain 64, volume 42, bass 48, middle 66, treble 48, presence 38
+amp      Pushed, gain 64, volume 57, bass 48, middle 66, treble 48, presence 38
 booster  T-SCREAM, drive 14, tone -5, bottom 0, level 62
 mod      COMP, type D-COMP, sustain 42, attack 45, level 40
 chain    mod, booster, fx, amp
@@ -153,7 +153,7 @@ ns       12
 about    Eagles, the solo, MOD turns the chorus on.
 opis     Eagles, solówka, MOD włącza chorus.
 guitar   bridge, tone 8
-amp      Pushed, gain 70, volume 40, bass 50, middle 66, treble 54, presence 44
+amp      Pushed, gain 70, volume 54, bass 50, middle 66, treble 54, presence 44
 booster  BLUES DRIVE, drive 20, tone -5, bottom 0, level 64
 mod      CHORUS, off
 delay    TAPE ECHO, 360 ms, feedback 18, level 26
@@ -165,7 +165,7 @@ ns       22
 about    Pink Floyd, the solo from part 2, little gain with a lot of compression and reverb.
 opis     Pink Floyd, solówka z części 2, mało przesteru, dużo kompresji i pogłosu.
 guitar   neck
-amp      Pushed, gain 50, volume 44, bass 46, middle 62, treble 60, presence 48
+amp      Pushed, gain 50, volume 59, bass 46, middle 62, treble 60, presence 48
 booster  BLUES DRIVE, drive 12, tone 0, bottom 0, level 62, off
 mod      COMP, type BOSS COMP, sustain 62, attack 65, level 42
 chain    mod, booster, fx, amp
@@ -179,7 +179,7 @@ ns       15
 about    Ozzy with Randy Rhoads, DELAY makes it sound like two guitars.
 opis     Ozzy i Randy Rhoads, DELAY udaje dwie gitary naraz.
 guitar   bridge
-amp      Crunch, gain 54, volume 38, bass 50, middle 66, treble 60, presence 50
+amp      Crunch, gain 54, volume 51, bass 50, middle 66, treble 60, presence 50
 booster  DST+, drive 30, tone 5, bottom 0, level 60
 delay    DIGITAL, 28 ms, feedback 0, level 40
 reverb   PLATE, 1.5 s, level 20
@@ -191,7 +191,7 @@ ns       35
 about    Metallica, a lot of low end and the middle cut out.
 opis     Metallica, dużo dołu i wycięty środek.
 guitar   bridge
-amp      Brown, variation, gain 62, volume 27, bass 56, middle 44, treble 62, presence 50
+amp      Brown, variation, gain 62, volume 36, bass 56, middle 44, treble 62, presence 50
 booster  T-SCREAM, drive 6, tone 5, bottom -12, level 68
 reverb   ROOM, 0.8 s, level 10
 eq       low cut 80, lowmid 160 2, highmid 800 -4, high 1, high cut 8000
@@ -202,7 +202,7 @@ ns       45, release 30
 about    Nirvana, BOOSTER off and MOD on in the verse, the other way round in the chorus.
 opis     Nirvana, w zwrotce BOOSTER wyłączony i MOD włączony, w refrenie odwrotnie.
 guitar   bridge
-amp      Clean, gain 42, volume 56, bass 54, middle 50, treble 56, presence 46
+amp      Clean, gain 42, volume 76, bass 54, middle 50, treble 56, presence 46
 booster  DISTORTION, drive 62, tone 5, bottom 5, level 56
 mod      CHORUS, low rate 40, low depth 65, high rate 35, high depth 62, off
 reverb   ROOM, 1.2 s, level 16

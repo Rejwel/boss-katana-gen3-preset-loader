@@ -85,6 +85,8 @@ namespace KatanaLoader
                     return "ok";
                 case "play":
                     return Play(desk, words[1], words[2]);
+                case "playing":
+                    return desk.Picked != null && desk.Picked.File == words[1] && desk.Picked.Name == words[2] ? "yes" : "";
                 case "unsaved":
                     return desk.Library.Presets.Any(p => p.File == words[1] && p.Name == words[2] && desk.Unsaved(p)) ? "yes" : "";
                 default:

@@ -25,12 +25,13 @@ namespace KatanaLoader
             "Puts guitar presets for a BOSS KATANA Gen 3 amp into the user's list. When the user names a song or gives you a recording, "
             + "maybe with a passage (\"the solo\", \"1:10 to 1:40\"), make the preset yourself and add it:\n"
             + "1. list_presets: what is there already, which guitar it is for, under which headings.\n"
-            + "2. how_to_write_a_preset: the format, every setting with its range, and how to get from a recording to settings.\n"
+            + "2. how_to_write_a_preset: the format, every setting with its range, presets that were corrected by ear on a real amp, and the mistakes "
+            + "that first versions always make (too much gain, too quiet when clean, too dry, too dark). Read it every time, it saves the user a round of corrections.\n"
             + "3. If there is something to hear, measure it: listen_to_song for an audio file, listen_to_pc for a song that is only online "
             + "(ask the user to play the passage, then call it). Otherwise go by what you know about the recording and the player's gear.\n"
             + "4. add_preset. If the program's window is open, the amp plays it straight away. If not, play_preset opens it.\n"
             + "Then tell the user in a sentence or two how to set the guitar and what you were not sure about. "
-            + "When they answer \"less gain\" or \"more echo\", use change_preset; the amp follows at once.";
+            + "When they answer \"less gain\" or \"more echo\", use change_preset: change what they named and leave the rest, the amp follows at once.";
 
         sealed class Tool
         {
@@ -71,7 +72,8 @@ namespace KatanaLoader
                 new Tool { Name = "list_presets", Title = "The list of presets", OnlyLooks = true, Do = a => List(),
                     About = "The user's presets under their headings, which guitar they were made for, and what the amp is doing right now." },
                 new Tool { Name = "how_to_write_a_preset", Title = "How to write a preset", OnlyLooks = true, Do = a => HowTo(),
-                    About = "The text format of a preset with every amp type, effect and setting, their ranges, and how to get from a recording to settings. Read it before writing the first one." },
+                    About = "The text format of a preset with every amp type, effect and setting, their ranges, examples that were corrected by ear on a real amp, "
+                        + "what people mean by \"muffled\" or \"no echo\", and how to get from a recording to settings. Read it before writing or changing one." },
                 new Tool { Name = "read_preset", Title = "Read a preset", OnlyLooks = true, Do = a => Recipe.Write(Find(Word(a, "name"))), Takes = new[] { name },
                     About = "One preset as text, the way change_preset takes it back. A good start for something similar." },
                 new Tool { Name = "listen_to_song", Title = "Measure a recording", OnlyLooks = true, Do = a => Listen.Describe(Word(a, "file"), Word(a, "from", ""), Word(a, "to", "")),
@@ -90,9 +92,10 @@ namespace KatanaLoader
                     Takes = new[] {
                         new Input { Name = "text", About = "The preset in the format from how_to_write_a_preset, starting with [Name]." },
                         new Input { Name = "group", About = "The heading to put it under. Take one that exists if it fits.", Optional = true },
-                        new Input { Name = "play", Type = "boolean", About = "false leaves the amp alone, for example when adding several.", Optional = true } } },
+                        new Input { Name = "play", Type = "boolean", About = "false leaves the amp alone: when adding several, or while the user is busy playing another one.", Optional = true } } },
                 new Tool { Name = "change_preset", Title = "Change a preset", Do = Change,
-                    About = "Replaces a preset with a new version. If it is playing, the amp changes right away: this is the way to follow \"less gain\" or \"more echo\".",
+                    About = "Replaces a preset with a new version. If it is playing, the amp changes right away: this is the way to follow \"less gain\" or \"more echo\". "
+                        + "If the user is playing another one, the amp stays with that.",
                     Takes = new[] { name, new Input { Name = "text", About = "The whole preset in its new version, starting with [Name]." } } },
                 new Tool { Name = "play_preset", Title = "Play a preset", Do = a => Play(Find(Word(a, "name")), true), Takes = new[] { name },
                     About = "Plays a preset on the amp, and opens the program's window for it when it is closed. The amp does not store it." },
@@ -330,12 +333,14 @@ namespace KatanaLoader
             if (came.Count != 1) throw new FormatException("Expected exactly one preset in the text, there are " + came.Count + ".");
             if (window(new[] { "unsaved", old.File, old.Name }) == "yes")
                 throw new FormatException("Nothing changed: the user has turned some knobs of \"" + old.Name + "\" in the window and not saved them yet. Ask them to press Save changes or Undo there, then try again.");
+            bool on = window(new[] { "playing", old.File, old.Name }) == "yes";
             old.Guitar = came[0].Guitar;
             old.AboutEnglish = came[0].AboutEnglish;
             old.AboutPolish = came[0].AboutPolish;
             old.Notes = came[0].Notes;
             var now = library.Save(old, came[0].Patch);
-            return "Changed \"" + now.Name + "\" in " + Path.GetFileName(now.File) + ".\n" + Play(now);
+            return "Changed \"" + now.Name + "\" in " + Path.GetFileName(now.File) + ".\n"
+                + (on || window(new[] { "state" }) == null ? Play(now) : "The user is playing something else, so the amp stays with that. play_preset switches to this one.");
         }
 
         string Play(Preset preset, bool mayOpen = false)

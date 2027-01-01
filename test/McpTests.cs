@@ -20,10 +20,11 @@ namespace KatanaLoader
             {
                 using (var library = new Library(folder, false))
                 {
-                    bool turning = false, open = true;
+                    bool turning = false, open = true, on = true;
                     var mcp = new Mcp(library, words => {
                         if (!open) return null;
                         if (words[0] == "unsaved") return turning ? "yes" : "";
+                        if (words[0] == "playing") return on ? "yes" : "";
                         asked.Add(string.Join("|", words.Select(Path.GetFileName)));
                         return "It is playing.";
                     }, () => open = true);
@@ -71,6 +72,12 @@ namespace KatanaLoader
                     var changed = library.Presets.First(p => p.Name == "New solo");
                     Same(changed.Patch["AMP", "gain"], 35, "less gain");
                     Same(changed.Guitar.Pickup + changed.Guitar.Tone, "neck4", "the guitar changed too");
+                    Same(string.Join(" ", asked), "play|Songs.txt|New solo", "it was on, so the amp follows");
+                    on = false;
+                    asked.Clear();
+                    Check(Call(mcp, "change_preset", "{\"name\":\"Quiet\",\"text\":\"[Quiet]\\namp Clean, gain 30\"}").Contains("play_preset"), "another one is on, and it says how to switch");
+                    Check(!asked.Any(a => a.StartsWith("play")), "the amp stays with what the user plays");
+                    on = true;
                     Check(File.ReadAllText(file).StartsWith("# Les Paul, two humbuckers"), "the rest of the file is as it was");
                     turning = true;
                     Check(Call(mcp, "change_preset", "{\"name\":\"New solo\",\"text\":\"[New solo]\\namp Clean\"}", true).Contains("Save changes"), "what the user is turning by hand is left alone");

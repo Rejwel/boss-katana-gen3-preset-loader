@@ -1,13 +1,13 @@
 How to write a preset for the BOSS KATANA Gen 3 guitar amp.
 
-A preset is plain text: a name in square brackets, then one line for each part of the sound. This is a whole one:
+A preset is plain text: a name in square brackets, then one line for each part of the sound. This one shows nearly every kind of line:
 
 ```
 [Another Brick]
 # Gilmour: a Les Paul with P-90s, neck pickup, straight into the desk, lots of compression, then a Mesa Boogie.
 about    Pink Floyd, the solo from part 2, little gain with a lot of compression and reverb.
 guitar   neck
-amp      Pushed, gain 50, volume 44, bass 46, middle 62, treble 60, presence 48
+amp      Pushed, gain 50, volume 59, bass 46, middle 62, treble 60, presence 48
 booster  BLUES DRIVE, drive 12, tone 0, bottom 0, level 62, off
 mod      COMP, type BOSS COMP, sustain 62, attack 65, level 42
 chain    mod, booster, fx, amp
@@ -90,18 +90,94 @@ HUMANIZER: mode 1 (or 0), vowel1 0 (0 to 4), vowel2 2 (0 to 4), sens 50, rate 80
 
 GOOD VALUES
 
-These work for a guitar with humbuckers on a KATANA-50. Single coils need a bit more gain.
+These work for a guitar with humbuckers on a KATANA-50. Single coils need a bit more gain. Clean, Acoustic, Crunch and Brown were set by ear on a real amp, Pushed and Lead are worked out from them.
 
-- gain: Clean 30 to 45, Pushed 45 to 75, Crunch 35 to 60, Lead 58 to 66, Brown 55 to 70. Humbuckers are hot, so stay in the lower half.
-- volume, so that all presets are about equally loud: Clean 65 to 70, Pushed and Crunch around 40, Lead 30 to 34, Brown around 27.
-- bass 40 to 56 and less on the neck pickup, middle 50 to 76, treble 48 to 62, presence 38 to 50.
+- gain: Clean 30 to 46, Acoustic 40, Pushed 45 to 75, Crunch 30 to 50, Lead 58 to 66, Brown 55 to 62. Humbuckers are hot, so in doubt take the lower number.
+- volume, so that all presets are about equally loud: Clean and Acoustic 94 to 96, Pushed 54 to 60, Crunch 66 with gain 34 and 54 with gain 54, Lead 42 to 46, Brown 36 to 40. The cleaner the sound, the more volume it needs.
+- COMP for clean sounds: sustain 34 to 42, attack 60, level 58 to 62. Its level below 50 makes the whole preset quieter.
+- bass 46 to 56 and less on the neck pickup, middle 46 to 66, treble 44 to 60, presence 36 to 50.
 - a booster that only pushes the amp: drive 5 to 25, level 58 to 70. As the main distortion: drive 30 to 60.
-- ns 12 to 20 for clean and crunch, 25 to 35 with gain, 45 to 50 for metal. Too much of it eats quiet notes.
-- reverb for riffs: ROOM, level 10 to 26. For solos: HALL or PLATE, level 28 to 44. Echo: level 22 to 36.
-- with a lot of gain: eq low cut 63 to 80, high cut 8000. A boomy neck pickup: lowmid 250 -2.
-- humbuckers get brighter for clean sounds with GUITAR SIM, type H->S.
+- ns 8 to 14 for clean sounds and light crunch, 18 to 25 with gain, 35 for heavy chords, 45 to 50 for fast palm mutes. Too much of it eats quiet notes.
+- reverb: ROOM, 0.6 to 1 s, level 10 to 14 for tight riffs. HALL or PLATE, level 28 to 44 for solos. HALL, 2.2 to 3.5 s, level 36 to 64 for songs that swim in space.
+- delay: level 22 to 36 as a touch behind a solo, 50 when the repeats belong to the rhythm. Feedback 18 to 32.
+- with a lot of gain: eq low cut 80, high cut 8000. A boomy neck pickup: lowmid 250 -2.
+- humbuckers get brighter for clean sounds with GUITAR SIM, type H->S. For an acoustic guitar take the Acoustic amp and fx AC.GUITAR SIM.
 - the KATANA-50 has no contour and no cabinet resonance, so advice for the bigger models doesn't fit. Shape the middle and the top with eq.
+
+PRESETS THAT CAME OUT RIGHT
+
+Played on a KATANA-50 Gen 3 with a Les Paul and corrected until the player was happy. Start from the one that comes closest and change what the song needs.
+
+```
+[Sweater Weather]
+# Clean with a long reverb. The first version was much too quiet: volume 70, gain 32, COMP level 40.
+about    The Neighbourhood, the clean guitar from the intro and the verse.
+guitar   both
+amp      Clean, gain 46, volume 96, bass 48, middle 54, treble 60, presence 50
+mod      COMP, type BOSS COMP, sustain 42, attack 60, level 62
+reverb   HALL, 3.5 s, level 64
+ns       10
+
+[Outer Wilds]
+# An acoustic guitar on the record, so FX makes one out of the Les Paul.
+about    Andrew Prahlow, the guitar that carries the rhythm, let the notes ring.
+guitar   both, tuning drop D
+amp      Acoustic, gain 40, volume 94, bass 50, middle 46, treble 54, presence 48
+mod      COMP, type BOSS COMP, sustain 34, attack 60, level 58
+fx       AC.GUITAR SIM, body 55, level 60
+reverb   HALL, 2.2 s, level 36
+ns       8
+
+[Robot Voices]
+# 82 BPM, so 365 ms is an eighth note. The first version had far too much crunch (gain 54 and a booster) and no echo.
+about    Twenty One Pilots, the chorus, whole chords left to ring.
+guitar   bridge, tone 8
+amp      Crunch, gain 34, volume 66, bass 46, middle 60, treble 58, presence 48
+delay    DIGITAL, 365 ms, feedback 32, level 50, high cut 5000
+reverb   HALL, 2.6 s, level 54
+eq       low cut 80, high cut 8000
+ns       14
+
+[Jumpsuit]
+# A distorted bass plays this riff on the record. An octave made odd noises on the low E string, so the weight comes from eq.
+about    Twenty One Pilots, the riff from the start, single notes on the low strings.
+guitar   bridge, tone 7
+amp      Brown, gain 56, volume 40, bass 60, middle 66, treble 44, presence 36
+reverb   ROOM, 0.6 s, level 10
+eq       low cut 80, lowmid 200 3, high cut 5000
+ns       22
+
+[Prototype]
+# A wall of guitars, played several times over. T-SCREAM is only there to tighten the low end.
+about    Bring Me The Horizon, the heavy chorus, full power chords.
+guitar   bridge, tone 10
+amp      Brown, gain 62, volume 36, bass 54, middle 58, treble 58, presence 48
+booster  T-SCREAM, drive 8, tone 5, bottom -10, level 64
+reverb   ROOM, 1 s, level 14
+eq       low cut 80, high cut 8000
+ns       35
+```
+
+WHAT FIRST VERSIONS GET WRONG
+
+- Too much gain. Guitars on a record are often played two to four times over, so they sound heavier than the amp was. More gain doesn't bring that back, it turns into noise.
+- Too quiet when clean. See volume and COMP above.
+- Too dry. Hardly any guitar on a record is. Decide about reverb and delay for every song and never leave both out without a reason. A delay goes in time with the song: an eighth note lasts 30000 / BPM ms, a dotted eighth 45000 / BPM.
+- Too dark. The amp's speaker cuts the top by itself, so a preset drawn after the spectrum of the record comes out muffled. Keep treble at 44 or more, presence at 36 or more and high cut at 5000 or more.
+- An octave where it doesn't belong. HEAVY OCTAVE and OCTAVE make odd noises with riffs on the lowest strings, use bass and lowmid 200 3 there. Where an octave fits, leave its mix at 100: that is how much of the guitar itself stays. With mix 30 into a fuzz or RAT only the crackle is left.
+- The wrong instrument. Find out who plays the part. What sounds like a guitar may be a distorted bass, and a guitar may be an acoustic.
+
+WHAT PEOPLE MEAN
+
+- "too quiet": more volume, and more level in COMP if it is on. Not more gain.
+- "too much crunch", "too heavy": gain down by 15 to 20 and the booster off. Less gain is quieter, so add about 10 to volume.
+- "it crackles", "fizzy": less gain and drive, no fuzz, no octave.
+- "muffled", "dull": treble, presence and high cut up, the bridge pickup, the guitar's tone on 10.
+- "no echo": often it's a long reverb that they miss, not repeats. HALL, 2.5 to 3.5 s, level 54 to 64. When they say delay or repeats, they mean the delay.
+- "a strange sound" on some strings: an octave, a harmonist or a pitch effect. Switch it off.
+
+Change what they named and leave the rest, because that part they liked.
 
 FOR A SONG
 
-First find out what it was recorded with: the guitar and pickup, the amp, the pedals and the tuning. Put that in a comment under the name, like in the example. If you can't find something out, say so there and don't make it up. The amp in the preset should be the type that comes closest, for example Crunch for a cranked Marshall.
+First find out what it was recorded with: the guitar and pickup, the amp, the pedals and the tuning. Put that in a comment under the name, like in the example. If you can't find something out, say so there and don't make it up. Find the tempo too, the delay depends on it, and whether the guitar sounds close and dry or far away. The amp in the preset should be the type that comes closest, for example Crunch for a cranked Marshall.

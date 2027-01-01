@@ -9,7 +9,7 @@ A preset is a few lines of text. Write one in Notepad, change one you already ha
 # Slash: a Les Paul copy into a cranked Marshall, the intro and the start of the solo on the neck pickup.
 about    Guns N' Roses, BOOSTER and DELAY for the solo.
 guitar   neck, tone 7, tuning Eb
-amp      Brown, gain 60, volume 28, bass 48, middle 68, treble 62, presence 50
+amp      Brown, gain 60, volume 38, bass 48, middle 68, treble 62, presence 50
 booster  T-SCREAM, drive 12, tone 0, bottom 0, level 64, off
 delay    ANALOG, 380 ms, feedback 18, level 26, off
 reverb   PLATE, 2.6 s, level 38
@@ -115,20 +115,24 @@ In GUITAR SIM, S is a single coil, H a humbucker, AC an acoustic and P a piezo.
 
 | Amp | gain | volume |
 |---|---|---|
-| Clean | 30 to 45 | 65 to 70 |
-| Pushed | 45 to 75 | 40 |
-| Crunch | 35 to 60 | 40 |
-| Lead | 58 to 66 | 30 to 34 |
-| Brown | 55 to 70 | 27 |
+| Clean | 30 to 46 | 95 |
+| Acoustic | 40 | 95 |
+| Pushed | 45 to 75 | 54 to 60 |
+| Crunch | 30 to 50 | 66 at gain 34, 54 at gain 54 |
+| Lead | 58 to 66 | 42 to 46 |
+| Brown | 55 to 62 | 36 to 40 |
 
-The volumes are there so that you can switch between presets without a jump. Humbuckers are hot, stay in the lower half of the gain.
+The volumes are there so that you can switch between presets without a jump. Clean, Acoustic, Crunch and Brown are set by ear on a KATANA-50 with a Les Paul, the other two are worked out from them. Humbuckers are hot, so when in doubt take less gain.
 
-- `bass` 40 to 56, less on the neck pickup. `middle` 50 to 76, `treble` 48 to 62, `presence` 38 to 50.
+- `bass` 46 to 56, less on the neck pickup. `middle` 46 to 66, `treble` 44 to 60, `presence` 36 to 50. The speaker cuts the top by itself, so below that it gets muffled.
+- A clean sound likes `mod COMP, sustain 40, attack 60, level 60`. With its `level` under 50 the whole preset gets quieter.
 - A booster that only pushes the amp: `drive` 5 to 25, `level` 58 to 70. As the main distortion: `drive` 30 to 60.
-- `ns` 12 to 20 for clean and crunch, 25 to 35 with more gain, 45 to 50 for metal. Too much of it eats quiet notes.
-- Reverb for riffs: ROOM, `level` 10 to 26. For solos: HALL or PLATE, `level` 28 to 44. An echo: `level` 22 to 36.
-- A lot of gain: `eq low cut 63, high cut 8000`, or 80 at the bottom.
+- `ns` 8 to 14 for clean sounds and light crunch, 18 to 25 with more gain, 35 for heavy chords, 45 to 50 for fast palm mutes. Too much of it eats quiet notes.
+- Reverb for tight riffs: ROOM, `level` 10 to 14. For solos: HALL or PLATE, `level` 28 to 44. For songs that swim in space: HALL, 2.2 to 3.5 s, `level` 36 to 64.
+- A delay in time with the song: 30000 divided by the tempo is an eighth note in ms. `level` 22 to 36 behind a solo, 50 when it belongs to the rhythm.
+- A lot of gain: `eq low cut 80, high cut 8000`.
 - The neck pickup booms: `eq lowmid 250 -2`.
 - Clean sounds too dark: `fx GUITAR SIM, type H->S`. If your guitar can split its coils, use one or the other, not both.
+- HEAVY OCTAVE makes odd noises on the lowest strings. For a heavier riff there use `bass` and `eq lowmid 200 3`.
 
 They are starting points. Your ears have the last word.
