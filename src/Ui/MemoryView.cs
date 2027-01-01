@@ -146,8 +146,8 @@ namespace KatanaLoader
             text.Text = busy ? Text.Say("A few seconds.", "Jeszcze par\u0119 sekund.")
                 : !string.IsNullOrEmpty(desk.Trouble) ? desk.Trouble
                 : found ? desk.Found.Name
-                : Text.Say("Switch it on with the Bluetooth adapter plugged in, or connect it with a USB cable. Close the BOSS app on your phone, the amp talks to one of us at a time.",
-                    "W\u0142\u0105cz piec z wpi\u0119tym adapterem Bluetooth albo podepnij go kablem USB. Zamknij apk\u0119 BOSS w telefonie, bo piec gada tylko z jednym naraz.");
+                : Text.Say("Switch it on with the Bluetooth adapter plugged in, or connect it with a USB cable. Switch Bluetooth off on your phone, the amp talks to one of us at a time.",
+                    "W\u0142\u0105cz piec z wpi\u0119tym adapterem Bluetooth albo podepnij go kablem USB. W telefonie wy\u0142\u0105cz Bluetooth, bo piec gada tylko z jednym naraz.");
             action.Content = Text.Say("Connect", "Po\u0142\u0105cz");
             action.Tag = "white";
             action.Visibility = found && !busy ? Visibility.Visible : Visibility.Collapsed;

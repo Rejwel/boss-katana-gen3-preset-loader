@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Runtime.CompilerServices;
@@ -25,6 +26,7 @@ namespace KatanaLoader
 
         /// <summary>How many packets go to the log as they are. When something doesn't work, that's what one wants to see.</summary>
         public static int InLog = 40;
+        const int Kept = 150;               // and this many of the newest, in case the connection breaks
 
         readonly object sending = new object();
         readonly Throttle throttle = new Throttle();
@@ -36,6 +38,7 @@ namespace KatanaLoader
         volatile int room = 20;
         volatile bool wasUp, paired, open;
         int packets;
+        readonly Queue<KeyValuePair<DateTime, string>> recent = new Queue<KeyValuePair<DateTime, string>>();
 
         BluetoothLink(string name) : base(name, true) { }
 
@@ -110,6 +113,17 @@ namespace KatanaLoader
             return request;
         }
 
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static string Speed(BluetoothLEDevice device)
+        {
+            try
+            {
+                var now = device.GetConnectionParameters();
+                return "one every " + now.ConnectionInterval * 1.25 + " ms, gives up after " + now.LinkTimeout * 10 + " ms";
+            }
+            catch (Exception e) { return "speed unknown: " + e.Message; }
+        }
+
         /// <summary>Finds the MIDI pipe and switches on messages from the amp. False when the amp wants to be paired first.</summary>
         async Task<bool> Listen()
         {
@@ -134,7 +148,7 @@ namespace KatanaLoader
             if (hello.Status == GattCommunicationStatus.Success) Log.Write("  read: " + hello.Value.Bytes().Length + " bytes");
             else if (WantsPairing(hello.Status, hello.ProtocolError)) return Fine("read", hello.Status, hello.ProtocolError);
             else Log.Write("  read: " + hello.Status + ", never mind");
-            Log.Write("  packets of " + room + " bytes");
+            Log.Write("  packets of " + room + " bytes" + (hurry == null ? "" : ", " + Speed(device)));
             return true;
         }
 
@@ -208,6 +222,25 @@ namespace KatanaLoader
             finally { custom.PairingRequested -= agree; }
         }
 
+        /// <summary>Undoes the pairing and waits until the connection is really over. Windows takes its time with that.</summary>
+        public static async Task Forget(FoundAmp amp)
+        {
+            using (var device = await BluetoothLEDevice.FromBluetoothAddressAsync(amp.Address).Within(10, null).ConfigureAwait(false))
+            {
+                if (device == null) return;
+                var result = await device.DeviceInformation.Pairing.UnpairAsync().Within(20, "forget the pairing").ConfigureAwait(false);
+                Log.Write("  pairing: " + result.Status);
+                var clock = Stopwatch.StartNew();
+                while (device.ConnectionStatus == BluetoothConnectionStatus.Connected && clock.ElapsedMilliseconds < 8000)
+                {
+                    GC.Collect();
+                    await Task.Delay(200).ConfigureAwait(false);
+                }
+                Log.Write("  " + (device.ConnectionStatus == BluetoothConnectionStatus.Connected ? "still connected" : "hung up") + " after " + clock.ElapsedMilliseconds + " ms");
+            }
+            await Task.Delay(1000).ConfigureAwait(false);
+        }
+
         public override void Send(byte[] message)
         {
             lock (sending)
@@ -248,7 +281,23 @@ namespace KatanaLoader
 
         void Show(string way, byte[] packet)
         {
-            if (Interlocked.Increment(ref packets) <= InLog) Log.Write("  " + way + SysEx.Hex(packet));
+            string line = "  " + way + SysEx.Hex(packet);
+            if (Interlocked.Increment(ref packets) <= InLog) Log.Write(line);
+            lock (recent)
+            {
+                recent.Enqueue(new KeyValuePair<DateTime, string>(DateTime.Now, line));
+                if (recent.Count > Kept) recent.Dequeue();
+            }
+        }
+
+        /// <summary>The connection broke. What went on just before is the best hint why.</summary>
+        void LastWords()
+        {
+            lock (recent)
+            {
+                foreach (var one in recent) Log.Write("  " + one.Key.ToString("HH:mm:ss.fff") + one.Value);
+                recent.Clear();
+            }
         }
 
         void PacketSizeChanged(GattSession s, object unused)
@@ -262,7 +311,11 @@ namespace KatanaLoader
             bool up = d.ConnectionStatus == BluetoothConnectionStatus.Connected;
             Log.Write("  Bluetooth " + (up ? "connected" : "disconnected"));
             if (up) wasUp = true;
-            else if (open) Lose("Bluetooth disconnected");
+            else if (open)
+            {
+                LastWords();
+                Lose("Bluetooth disconnected");
+            }
         }
 
         /// <summary>
@@ -273,7 +326,7 @@ namespace KatanaLoader
             Log.Write("  " + what + ": " + status + (error == null ? "" : ", error " + error.Value.ToString("X2")));
             if (status == GattCommunicationStatus.Success) return true;
             if (!WantsPairing(status, error)) throw Refused(what + ": " + status + " " + error);
-            if (paired) throw new BluetoothException(Refusal.Taken, what + ": " + status + " " + error + ", though it is paired");
+            if (paired) throw new BluetoothException(Refusal.Forgotten, what + ": " + status + " " + error + ", though it is paired");
             return false;
         }
 
@@ -322,12 +375,84 @@ namespace KatanaLoader
         }
     }
 
+    /// <summary>
+    /// Windows connects to this amp by itself as soon as it's there, and holds on to it until this is disposed.
+    /// </summary>
+    sealed class Invitation : IDisposable
+    {
+        public readonly string Id;
+        readonly Action<BluetoothLEDevice> came;
+        readonly object gate = new object();
+        BluetoothLEDevice device;
+        GattSession session;
+        bool over;
+
+        /// <param name="came">it's connected now. From any thread</param>
+        public Invitation(string id, Action<BluetoothLEDevice> came)
+        {
+            Id = id;
+            this.came = came;
+        }
+
+        /// <summary>When it doesn't work, the amp still gets found the usual way. So that only goes to the log.</summary>
+        public async Task Send()
+        {
+            try
+            {
+                var d = await BluetoothLEDevice.FromBluetoothAddressAsync(Convert.ToUInt64(Id.Substring(4), 16)).Within(10, null).ConfigureAwait(false);
+                if (d == null) { Log.Write("Waiting for " + Id + ": Windows doesn't know it"); return; }
+                lock (gate)
+                {
+                    if (over) { d.Dispose(); return; }
+                    device = d;
+                }
+                d.ConnectionStatusChanged += Changed;
+                var s = await GattSession.FromDeviceIdAsync(d.BluetoothDeviceId).Within(10, null).ConfigureAwait(false);
+                lock (gate)
+                {
+                    if (over) { s.Dispose(); return; }
+                    session = s;
+                    s.MaintainConnection = s.CanMaintainConnection;
+                }
+                Log.Write("Waiting for " + Id + ", now " + d.ConnectionStatus);
+                Changed(d, null);
+            }
+            catch (Exception e) { Log.Write("Waiting for " + Id + ": " + e.GetType().Name + " " + e.Message); }
+        }
+
+        void Changed(BluetoothLEDevice d, object unused)
+        {
+            lock (gate) if (over || d.ConnectionStatus != BluetoothConnectionStatus.Connected) return;
+            Log.Write(Id + " came by itself");
+            came(d);
+        }
+
+        public void Dispose()
+        {
+            lock (gate)
+            {
+                if (over) return;
+                over = true;
+            }
+            try
+            {
+                if (device != null) device.ConnectionStatusChanged -= Changed;
+                if (session != null) { session.MaintainConnection = false; session.Dispose(); }
+                if (device != null) device.Dispose();
+            }
+            catch (Exception e) { Log.Write("Waiting for " + Id + ", the end: " + e.Message); }
+            session = null;
+            device = null;
+        }
+    }
+
     enum Refusal
     {
         NotThere,       // nobody picks up
         HungUp,         // picked up and hung up
         NoPairing,      // wants to be paired, and that didn't work
         Taken,          // another program has it, or Windows itself
+        Forgotten,      // Windows thinks they are paired, the amp doesn't
         Silent          // connected, but doesn't talk like an amp
     }
 

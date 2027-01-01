@@ -146,8 +146,9 @@ namespace KatanaLoader
             try { ears.Start(); }
             catch (Exception e) { Log.Write("no Bluetooth scan: " + e.Message); }
 
-            Log.Write("for " + seconds + " s");
-            Thread.Sleep(seconds * 1000);
+            Log.Write("for " + seconds + " s at most");
+            // five seconds even when it's here at once, there may be a cable as well
+            for (var time = Stopwatch.StartNew(); time.Elapsed.TotalSeconds < (finder.Amps.Count > 0 ? 5 : seconds); ) Thread.Sleep(100);
             if (ears.Status == BluetoothLEAdvertisementWatcherStatus.Started) ears.Stop();
 
             var amps = finder.Amps.Where(a => !ways.Contains(a.Bluetooth ? "usb" : "bluetooth")).ToList();
@@ -200,10 +201,11 @@ namespace KatanaLoader
                 var block = Layout.Find(name);
                 Step(way + "block " + name + ", " + block.Size + " bytes", () => Log.Write(SysEx.Hex(Whole(SysEx.Patch + block.Address, block.Size))));
             }
-            Step(way + "the whole sound in one go", () => InOneGo(SysEx.Patch));
+            // The BT-DUAL hangs on long answers and on whole channels, so those only on a cable
+            if (!link.Slow) Step(way + "the whole sound in one go", () => InOneGo(SysEx.Patch));
             Step(way + "the whole sound block by block", () => BlockByBlock(SysEx.Patch));
             // Saving looks at a channel first, so it has to show everything it keeps
-            Step(way + "all that channel 1 keeps", () => { if (link.Slow) BlockByBlock(SysEx.StoredPatch(1)); else InOneGo(SysEx.StoredPatch(1)); });
+            if (!link.Slow) Step(way + "all that channel 1 keeps", () => InOneGo(SysEx.StoredPatch(1)));
 
             // How fast does the adapter take it? Questions only, so the amp stays as it is. Each one lost is an answer missing.
             double speed = Throttle.BytesPerMs;

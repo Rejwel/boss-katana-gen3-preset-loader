@@ -40,6 +40,7 @@ namespace KatanaLoader
             if (library.Presets.Count > 0) Lay(library.Presets[0]);
             if (finder == null) return;
             finder.Changed += () => Later(AmpsChanged);
+            finder.Expected = home["amp"];
             AmpsChanged();
         }
 
@@ -243,7 +244,7 @@ namespace KatanaLoader
         /// <summary>An amp that is there but not connected.</summary>
         public FoundAmp Found { get; private set; }
         /// <summary>Why there is no amp, in words for the window. "" when there is nothing to add.</summary>
-        public string Trouble { get { return failure != "" || finder == null ? failure : finder.Trouble; } }
+        public string Trouble { get { return finder != null && finder.Trouble != "" ? finder.Trouble : failure; } }
         /// <summary>The slot being written now, 0 when none, and how far it got.</summary>
         public int Keeping { get; private set; }
         public double Progress { get; private set; }
@@ -259,8 +260,9 @@ namespace KatanaLoader
         {
             if (Stage != Stage.Looking) return;
             var amps = finder.Amps;
+            bool away = Found == null;
             Found = amps.FirstOrDefault(a => a.Id == home["amp"]) ?? amps.FirstOrDefault();
-            if (Found == null) failure = "";
+            if (away && Found != null) failure = "";    // it's back, so whatever went wrong is over
             Raise();
             // a cable is a clear enough sign; over the air only the amp we already know
             bool ours = Found != null && (!Found.Bluetooth || Found.Id == home["amp"]);
@@ -278,7 +280,7 @@ namespace KatanaLoader
             try
             {
                 await Open(await finder.Connect(amp));
-                home["amp"] = amp.Id;
+                finder.Expected = home["amp"] = amp.Id;
                 finder.Pause();
                 return;
             }
@@ -334,7 +336,7 @@ namespace KatanaLoader
         {
             Drop();
             leaveAlone = true;
-            if (finder != null) { finder.Resume(); AmpsChanged(); }
+            if (finder != null) { finder.Expected = null; finder.Resume(); AmpsChanged(); }
             Raise();
         }
 

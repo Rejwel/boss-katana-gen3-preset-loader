@@ -29,7 +29,8 @@ namespace KatanaLoader
     sealed class Finder : IDisposable
     {
         const int EveryMs = 2000;
-        const int GoneAfterMs = 20000;      // a Bluetooth amp that says nothing for this long is off, or a phone has it
+        const int GoneAfterMs = 6000;       // a Bluetooth amp that says nothing for this long is off, or a phone has it
+        const int TakenWithinMs = 3000;     // here for no longer than this: that was a phone, they call at once
 
         readonly object gate = new object();
         readonly Stopwatch clock = Stopwatch.StartNew();
@@ -40,8 +41,12 @@ namespace KatanaLoader
         BluetoothLEAdvertisementWatcher watcher;
         Radio radio = Radio.Works;
         int withoutDriver;
+        bool taken;                         // the last amp we heard went quiet right after it was switched on
+        bool broke;                         // the connection broke and nobody has heard the amp since
         volatile bool paused, closed;
         volatile Link current;              // the one we gave out last
+        volatile string expected;
+        Invitation invitation;
         int connecting;
 
         IList<FoundAmp> amps = new FoundAmp[0];
@@ -53,7 +58,9 @@ namespace KatanaLoader
         {
             public string Name = "";
             public bool Midi;
-            public long Seen;
+            public bool Up;                 // Windows is connected to it, so it says nothing in the air
+            public bool Called;             // we tried to connect, and there is no listening in the meantime
+            public long First, Seen;
             public BluetoothAddressType? AddressType;
         }
 
@@ -68,6 +75,20 @@ namespace KatanaLoader
 
         /// <summary>Why there may be nothing to see, for the user. Empty when all is well.</summary>
         public string Trouble { get { lock (gate) return trouble; } }
+
+        /// <summary>
+        /// The Bluetooth amp we wait for, null when somebody else may have it. Windows then connects to it by itself the
+        /// moment it's switched on. Phones do the same, and whoever calls only after hearing the amp comes second.
+        /// </summary>
+        public string Expected
+        {
+            get { return expected; }
+            set
+            {
+                expected = value != null && value.StartsWith("ble:") ? value : null;
+                wake.Release();
+            }
+        }
 
         /// <summary>From any thread. The first look may be over before you subscribe, so look at Amps too.</summary>
         public event Action Changed;
@@ -111,7 +132,11 @@ namespace KatanaLoader
             {
                 try
                 {
-                    if (Resting) StopScan();
+                    if (Resting)
+                    {
+                        StopScan();
+                        if (connecting == 0) Uninvite();    // the link holds on to the amp by itself
+                    }
                     else
                     {
                         var seen = UsbLink.Ports();
@@ -122,7 +147,12 @@ namespace KatanaLoader
                         if (round % 3 == 0 && radio == Radio.Works) await LookAtPaired().ConfigureAwait(false);
                         if (radio == Radio.Works && !Resting) StartScan();
                         else StopScan();
-                        if (radio != Radio.Works) lock (gate) sightings.Clear();
+                        if (radio == Radio.Works) await Invite().ConfigureAwait(false);
+                        else
+                        {
+                            Uninvite();
+                            lock (gate) sightings.Clear();
+                        }
                         Refresh();
                     }
                 }
@@ -135,6 +165,33 @@ namespace KatanaLoader
                 await wake.WaitAsync(EveryMs).ConfigureAwait(false);
             }
             StopScan();
+            Uninvite();
+        }
+
+        async Task Invite()
+        {
+            string id = expected;
+            var old = invitation;
+            if (old == null ? id == null : old.Id == id) return;
+            Uninvite();
+            if (id == null) return;
+            var fresh = new Invitation(id, d => { Up(d); Refresh(); });
+            invitation = fresh;
+            await fresh.Send().ConfigureAwait(false);
+            if (Resting || expected != id) Uninvite();
+        }
+
+        void Uninvite()
+        {
+            var old = Interlocked.Exchange(ref invitation, null);
+            if (old != null) old.Dispose();
+        }
+
+        /// <summary>Windows is connected to this one.</summary>
+        void Up(BluetoothLEDevice device)
+        {
+            var s = new Sighting { Name = device.Name, Midi = true, Up = true, Seen = clock.ElapsedMilliseconds, AddressType = device.BluetoothAddressType };
+            lock (gate) sightings[device.BluetoothAddress] = s;
         }
 
         void StartScan()
@@ -173,7 +230,7 @@ namespace KatanaLoader
                 if (!sightings.TryGetValue(e.BluetoothAddress, out s))
                 {
                     if (!midi && !IsKatana(name)) return;       // headphones, watches, fridges
-                    sightings[e.BluetoothAddress] = s = new Sighting();
+                    sightings[e.BluetoothAddress] = s = new Sighting { First = clock.ElapsedMilliseconds };
                     Log.Write("Bluetooth: " + e.BluetoothAddress.ToString("X12") + " \"" + name + "\"" + (midi ? ", MIDI" : "") + ", " + e.RawSignalStrengthInDBm + " dBm");
                 }
                 if (name != "") s.Name = name;
@@ -202,11 +259,10 @@ namespace KatanaLoader
             {
                 using (var device = await BluetoothLEDevice.FromIdAsync(one.Id).Within(10, null).ConfigureAwait(false))
                 {
-                    if (device == null || device.ConnectionStatus != BluetoothConnectionStatus.Connected) continue;
-                    lock (gate) sightings[device.BluetoothAddress] = new Sighting
-                    {
-                        Name = one.Name, Midi = true, Seen = clock.ElapsedMilliseconds, AddressType = device.BluetoothAddressType
-                    };
+                    if (device == null) continue;
+                    if (device.ConnectionStatus == BluetoothConnectionStatus.Connected) { Up(device); continue; }
+                    Sighting s;
+                    lock (gate) if (sightings.TryGetValue(device.BluetoothAddress, out s)) s.Up = false;
                 }
             }
         }
@@ -256,7 +312,11 @@ namespace KatanaLoader
         {
             lock (gate)
             {
-                foreach (var old in sightings.Where(s => clock.ElapsedMilliseconds - s.Value.Seen > GoneAfterMs).ToList()) sightings.Remove(old.Key);
+                foreach (var old in sightings.Where(s => !s.Value.Up && clock.ElapsedMilliseconds - s.Value.Seen > GoneAfterMs).ToList())
+                {
+                    sightings.Remove(old.Key);
+                    if (IsAmp(old.Value.Name, old.Value.Midi)) taken = !old.Value.Called && old.Value.Seen - old.Value.First < TakenWithinMs;
+                }
 
                 var found = ports.Distinct().Select(p => new FoundAmp { Id = "usb:" + p, Name = p })
                     .Concat(sightings.Where(s => IsAmp(s.Value.Name, s.Value.Midi)).OrderBy(s => s.Key).Select(s => new FoundAmp
@@ -265,7 +325,7 @@ namespace KatanaLoader
                     })).ToArray();
 
                 string why = "";
-                if (found.Length > 0) { }
+                if (found.Length > 0) taken = broke = false;
                 else if (withoutDriver > 1) why = Text.Say(     // the first time may be Windows still at work
                     "The amp is on the cable, but Windows has no driver for it. Install KATANA3 Driver from the BOSS website, or connect over Bluetooth.",
                     "Piec jest na kablu, ale Windows nie ma do niego sterownika. Zainstaluj KATANA3 Driver ze strony BOSS albo połącz się przez Bluetooth.");
@@ -278,6 +338,12 @@ namespace KatanaLoader
                 else if (sightings.Values.Any(s => IsKatana(s.Name) && IsAudio(s.Name))) why = Text.Say(
                     "The amp only offers its music connection now. That's what the button on the BT-DUAL does. Switch the amp off and on, and leave the button alone.",
                     "Piec wystawia teraz tylko połączenie do muzyki, bo to właśnie robi przycisk na BT-DUAL. Wyłącz piec, włącz i nie ruszaj przycisku.");
+                else if (broke) why = Text.Say(
+                    "The amp went quiet. If it is on, switch it off and on again, because its Bluetooth adapter hangs now and then.",
+                    "Piec zamilkł. Jeśli jest włączony, wyłącz go i włącz jeszcze raz, bo jego adapter Bluetooth czasem się zawiesza.");
+                else if (taken) why = Text.Say(
+                    "The amp was here for a second and went quiet. Your phone probably took it. Switch Bluetooth off on the phone and the amp will be back.",
+                    "Piec odezwał się na chwilę i zamilkł, pewnie złapał go telefon. Wyłącz w telefonie Bluetooth, a piec wróci.");
 
                 bool same = why == trouble && found.Select(a => a.Id + a.Name).SequenceEqual(amps.Select(a => a.Id + a.Name));
                 if (same) return;
@@ -358,8 +424,13 @@ namespace KatanaLoader
         {
             Refusal why;
             int hungUp;
-            lock (gate) hangUps.TryGetValue(amp.Address, out hungUp);
-            bool pair = hungUp > 1;
+            lock (gate)
+            {
+                hangUps.TryGetValue(amp.Address, out hungUp);
+                Sighting s;
+                if (sightings.TryGetValue(amp.Address, out s)) s.Called = true;
+            }
+            bool pair = hungUp > 1, again = false;
             for (int misses = 0; ; )
             {
                 try
@@ -368,6 +439,7 @@ namespace KatanaLoader
                     long since = clock.ElapsedMilliseconds;
                     link.Lost += _ =>
                     {
+                        lock (gate) broke = true;
                         bool soon = clock.ElapsedMilliseconds - since < 10000;
                         lock (gate) hangUps[amp.Address] = soon && !link.Paired ? hungUp + 1 : 0;
                     };
@@ -383,14 +455,22 @@ namespace KatanaLoader
                 {
                     if (await Hear(amp.Address, 8).ConfigureAwait(false) || why == Refusal.HungUp) continue;
                 }
+                // The two no longer agree that they are paired, so start all over.
+                if (why == Refusal.Forgotten && !again)
+                {
+                    again = true;
+                    Uninvite();
+                    await BluetoothLink.Forget(amp).ConfigureAwait(false);
+                    continue;
+                }
                 // Hanging up twice within seconds is how some devices say that they want to be paired
                 if (why != Refusal.HungUp || pair) break;
                 pair = true;
             }
 
             if (why == Refusal.NotThere) throw new LinkException(Text.Say(
-                "The amp doesn't pick up. It talks to one device at a time, so close the BOSS app on your phone and try again.",
-                "Piec nie odbiera. Gada tylko z jednym urządzeniem naraz, więc zamknij apkę BOSS w telefonie i spróbuj jeszcze raz."));
+                "The amp doesn't pick up. It talks to one device at a time, and your phone probably has it. Switch Bluetooth off on the phone, closing the app is not enough.",
+                "Piec nie odbiera. Gada tylko z jednym urządzeniem naraz, a trzyma go pewnie telefon. Wyłącz w telefonie Bluetooth, samo zamknięcie apki nie wystarczy."));
             if (why == Refusal.NoPairing) throw new LinkException(Text.Say(
                 "Windows didn't manage to pair with the amp. Switch the amp off and on, then try again.",
                 "Windows nie dał rady sparować się z piecem. Wyłącz piec, włącz i spróbuj jeszcze raz."));
@@ -402,8 +482,8 @@ namespace KatanaLoader
                     "Another program on this computer is using the amp. Close it and try again.",
                     "Piec jest zajęty przez inny program na tym komputerze. Zamknij go i spróbuj jeszcze raz.")
                 : Text.Say(
-                    "Bluetooth is connected, but the amp doesn't answer. Remove KATANA 3 MIDI in the Bluetooth settings of Windows, switch the amp off and on, then try again.",
-                    "Bluetooth jest połączony, ale piec nie odpowiada. Usuń KATANA 3 MIDI w ustawieniach Bluetooth w Windows, wyłącz piec, włącz i spróbuj jeszcze raz."));
+                    "Bluetooth is connected, but the amp doesn't answer. Switch the amp off and on.",
+                    "Bluetooth jest połączony, ale piec nie odpowiada. Wyłącz piec i włącz go jeszcze raz."));
         }
     }
 }

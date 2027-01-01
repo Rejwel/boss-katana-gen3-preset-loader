@@ -772,9 +772,13 @@ namespace KatanaLoader
             if (!Answered(new[] { q }, 0, Called) && !Called() && ++missed == 2) throw new Gone("the amp stopped answering");
         }
 
-        /// <summary>There is time to read what we have not seen yet, so that saving doesn't have to wait for it.</summary>
+        /// <summary>
+        /// There is time to read what we have not seen yet, so that saving doesn't have to wait for it. Only on a cable: the
+        /// BT-DUAL tends to hang while it passes on whole channels, and only switching the amp off and on brings it back.
+        /// </summary>
         bool Wonder(int atOnce)
         {
+            if (link.Slow) return false;
             var numbers = Slots.Select(s => s.Index).OrderBy(n => n == current ? 0 : 1);
             var parts = numbers.Select(n => Unknown(Kept(n))).FirstOrDefault(p => p.Count > 0);
             if (parts != null)

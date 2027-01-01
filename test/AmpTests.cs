@@ -36,7 +36,7 @@ namespace KatanaLoader
             public readonly BlockingCollection<bool> Arrived = new BlockingCollection<bool>(), Changed = new BlockingCollection<bool>();
             public readonly BlockingCollection<string> Lost = new BlockingCollection<string>();
             readonly List<Data> written = new List<Data>();
-            int longest, renamed;
+            int longest, renamed, stored;
 
             public Rig(bool slow = false, bool open = true)
             {
@@ -45,6 +45,9 @@ namespace KatanaLoader
                     longest = Math.Max(longest, m.Length);
                     var d = SysEx.Read(m);
                     if (d != null) lock (written) written.Add(d);
+                    // a question has 11, an address and the number of bytes
+                    if (m.Length == 17 && m[6] == 0x11 && m[7] == 0x20 && SysEx.At(m[7], m[8], m[9], m[10]) >= SysEx.StoredPatch(0))
+                        Interlocked.Add(ref stored, SysEx.At(m[11], m[12], m[13], m[14]));
                 };
                 Amp = new Amp(Demo);
                 Amp.Pace.Settle = 5;
@@ -60,6 +63,8 @@ namespace KatanaLoader
 
             public int Longest { get { return longest; } }
             public int Renamed { get { return renamed; } }
+            /// <summary>How many bytes of the stored channels it asked for.</summary>
+            public int Stored { get { return stored; } }
 
             /// <summary>What was written into the sound since the last time somebody looked.</summary>
             public List<Data> Written()
@@ -519,9 +524,9 @@ namespace KatanaLoader
                 Check(rig.Play(turned), "a knob over Bluetooth");
                 Same(rig.Written().Sum(d => d.Bytes.Length), 1, "bytes sent for a knob over Bluetooth");
 
-                // given some time it reads the rest as well
-                Next(rig.Changed, "the whole sound");
-                Check(rig.Amp.Sound.Same(rig.Demo.Playing), "the whole sound");
+                // The adapter hangs when it has to pass on whole channels, so nobody asks for them without a reason
+                Thread.Sleep(1500);
+                Same(rig.Stored, 4 * 16, "bytes read from the channels, just their names");
 
                 var lead = rig.Demo.Kept(5);
                 Check(rig.Play(lead), "a preset over Bluetooth");
