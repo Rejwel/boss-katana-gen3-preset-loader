@@ -133,6 +133,7 @@ The volumes are there so that you can switch between presets without a jump. Cle
 - A lot of gain: `eq low cut 80, high cut 8000`.
 - The neck pickup booms: `eq lowmid 250 -2`.
 - Clean sounds too dark: `fx GUITAR SIM, type H->S`. If your guitar can split its coils, use one or the other, not both.
+- An acoustic guitar out of humbuckers: the Acoustic amp with `treble` 68 and `presence` 64, `fx AC.GUITAR SIM, high 24, body 36` and `eq highmid 4000 4, high 4`. With ordinary values it comes out very muffled.
 - HEAVY OCTAVE makes odd noises on the lowest strings. For a heavier riff there use `bass` and `eq lowmid 200 3`.
 
 They are starting points. Your ears have the last word.

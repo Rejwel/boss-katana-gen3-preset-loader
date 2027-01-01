@@ -101,7 +101,7 @@ These work for a guitar with humbuckers on a KATANA-50. Single coils need a bit 
 - reverb: ROOM, 0.6 to 1 s, level 10 to 14 for tight riffs. HALL or PLATE, level 28 to 44 for solos. HALL, 2.2 to 3.5 s, level 36 to 64 for songs that swim in space.
 - delay: level 22 to 36 as a touch behind a solo, 50 when the repeats belong to the rhythm. Feedback 18 to 32.
 - with a lot of gain: eq low cut 80, high cut 8000. A boomy neck pickup: lowmid 250 -2.
-- humbuckers get brighter for clean sounds with GUITAR SIM, type H->S. For an acoustic guitar take the Acoustic amp and fx AC.GUITAR SIM.
+- humbuckers get brighter for clean sounds with GUITAR SIM, type H->S. For an acoustic guitar take the Acoustic amp and fx AC.GUITAR SIM, and give it much more top than any other sound, like in Outer Wilds below. With ordinary values it comes out very muffled.
 - the KATANA-50 has no contour and no cabinet resonance, so advice for the bigger models doesn't fit. Shape the middle and the top with eq.
 
 PRESETS THAT CAME OUT RIGHT
@@ -119,13 +119,14 @@ reverb   HALL, 3.5 s, level 64
 ns       10
 
 [Outer Wilds]
-# An acoustic guitar on the record, so FX makes one out of the Les Paul.
+# An acoustic guitar on the record, so FX makes one out of the Les Paul. It is warm on the record too, and the first version copied that: treble 54, presence 48, body 55, no high and no eq. On the amp it was very muffled.
 about    Andrew Prahlow, the guitar that carries the rhythm, let the notes ring.
-guitar   both, tuning drop D
-amp      Acoustic, gain 40, volume 94, bass 50, middle 46, treble 54, presence 48
+guitar   both, tone 10, tuning drop D
+amp      Acoustic, gain 40, volume 94, bass 42, middle 46, treble 68, presence 64
 mod      COMP, type BOSS COMP, sustain 34, attack 60, level 58
-fx       AC.GUITAR SIM, body 55, level 60
+fx       AC.GUITAR SIM, high 24, body 36, level 60
 reverb   HALL, 2.2 s, level 36
+eq       low cut 80, lowmid 250 -3, highmid 4000 4, high 4
 ns       8
 
 [Robot Voices]
@@ -163,7 +164,7 @@ WHAT FIRST VERSIONS GET WRONG
 - Too much gain. Guitars on a record are often played two to four times over, so they sound heavier than the amp was. More gain doesn't bring that back, it turns into noise.
 - Too quiet when clean. See volume and COMP above.
 - Too dry. Hardly any guitar on a record is. Decide about reverb and delay for every song and never leave both out without a reason. A delay goes in time with the song: an eighth note lasts 30000 / BPM ms, a dotted eighth 45000 / BPM.
-- Too dark. The amp's speaker cuts the top by itself, so a preset drawn after the spectrum of the record comes out muffled. Keep treble at 44 or more, presence at 36 or more and high cut at 5000 or more.
+- Too dark. The amp's speaker cuts the top by itself, so a preset drawn after the spectrum of the record comes out muffled. Keep treble at 44 or more, presence at 36 or more and high cut at 5000 or more. An acoustic guitar out of humbuckers needs far more than that.
 - An octave where it doesn't belong. HEAVY OCTAVE and OCTAVE make odd noises with riffs on the lowest strings, use bass and lowmid 200 3 there. Where an octave fits, leave its mix at 100: that is how much of the guitar itself stays. With mix 30 into a fuzz or RAT only the crackle is left.
 - The wrong instrument. Find out who plays the part. What sounds like a guitar may be a distorted bass, and a guitar may be an acoustic.
 
@@ -172,7 +173,7 @@ WHAT PEOPLE MEAN
 - "too quiet": more volume, and more level in COMP if it is on. Not more gain.
 - "too much crunch", "too heavy": gain down by 15 to 20 and the booster off. Less gain is quieter, so add about 10 to volume.
 - "it crackles", "fizzy": less gain and drive, no fuzz, no octave.
-- "muffled", "dull": treble, presence and high cut up, the bridge pickup, the guitar's tone on 10.
+- "muffled", "dull": treble, presence and high cut up, the bridge pickup, the guitar's tone on 10. Small steps don't help here. "Very muffled" was cured with 14 more treble, 16 more presence, 8 less bass and eq lowmid 250 -3, highmid 4000 4, high 4.
 - "no echo": often it's a long reverb that they miss, not repeats. HALL, 2.5 to 3.5 s, level 54 to 64. When they say delay or repeats, they mean the delay.
 - "a strange sound" on some strings: an octave, a harmonist or a pitch effect. Switch it off.
 
