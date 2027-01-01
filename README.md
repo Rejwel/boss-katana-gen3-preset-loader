@@ -4,9 +4,6 @@
 
 Click a preset on your PC and your Katana Gen 3 plays it, over Bluetooth or a USB cable. The channels in the amp stay as they were until you press save, so you can click through the whole list and change nothing. No importing in the phone app.
 
-<!-- STATUS: delete this after the test on a real amp -->
-**It hasn't met a real amp yet**, only the pretend one I test it with. Back up your channels in Tone Studio before you let it save anything.
-
 <img src="docs/img/clicking.gif" width="100%" alt="Clicking through presets in the program. The knobs on the screen turn to the new settings.">
 
 The knobs on the screen turn with every preset. The ones on the amp have no motors, so ignore where they point.
@@ -21,7 +18,7 @@ Or build it yourself: download the code, double-click `build.cmd`, and a few sec
 
 ### Connect the amp
 
-For Bluetooth, plug the BT-DUAL into the amp and close the BOSS app on your phone, because the adapter talks to one device at a time. Leave its button alone, that one is for playing music through the amp.
+For Bluetooth, plug the BT-DUAL into the amp and switch Bluetooth off on your phone. The adapter talks to one device at a time, and a phone that knows it is always faster. Leave the button on the adapter alone, that one is for playing music through the amp.
 
 For USB, install the [driver from BOSS](https://www.boss.info/global/support/by_product/katana-50_gen_3/updates_drivers/) and close Tone Studio.
 
@@ -34,7 +31,7 @@ Switch the amp on and the program finds it.
 # Rhoads: an MXR Distortion+ into a Marshall, the parts played several times over.
 about    Ozzy with Randy Rhoads, DELAY makes it sound like two guitars.
 guitar   bridge
-amp      Crunch, gain 54, volume 38, bass 50, middle 66, treble 60, presence 50
+amp      Crunch, gain 54, volume 51, bass 50, middle 66, treble 60, presence 50
 booster  DST+, drive 30, tone 5, bottom 0, level 60
 delay    DIGITAL, 28 ms, feedback 0, level 40
 reverb   PLATE, 1.5 s, level 20
@@ -62,6 +59,8 @@ For Claude Desktop, Cursor and the others: *Add a preset*, *Let an AI add preset
 
 You can give it a recording too, and say which part you mean, or just play the song on your PC and tell it to listen. An AI can't hear, so the program measures the passage for it: tempo, echo, highs and lows, how long it rings on. Either way you get a good guess, not the record. Tell it *"less gain, a bit darker"* and play on, the amp follows.
 
+The instructions it reads come with five presets that I corrected by ear on my own amp, and with what the first tries got wrong: too much gain, too quiet, too dry, too dark.
+
 It can add and change presets in the list. It can't touch what's stored in the amp.
 
 No MCP? *Copy the instructions for an AI chat* does it by hand: paste them into any chat, say which song, and paste the answer into the program.
@@ -70,10 +69,11 @@ No MCP? *Copy the instructions for an AI chat* does it by hand: paste them into 
 
 The channels of your amp are at the bottom of the window. *Save here* puts the sound you hear into that one. The sound it replaces goes to your list first, and the button turns into *Undo*.
 
+This is the one thing I haven't tried on a real amp yet, so back up your channels in Tone Studio first. Over Bluetooth it may also give up halfway. Before it replaces a sound the program reads the old one, and the BT-DUAL sometimes hangs on that. The channel stays as it was, but you have to switch the amp off and on.
+
 ### Which amps
 
-<!-- TESTED ON: fill in after the test, for example: Tested on a KATANA-50 Gen 3 with a BT-DUAL and over USB, on Windows 11. -->
-Made for the KATANA-50 Gen 3, because that's the one I have. The other Gen 3 models (100, 100/212, Head, Artist, 50 EX) keep their sounds the same way and should work. MkI and MkII speak a different language and won't.
+Made for the KATANA-50 Gen 3, because that's the one I have. I use it with a BT-DUAL on Windows 11 and haven't tried the USB cable yet. The other Gen 3 models (100, 100/212, Head, Artist, 50 EX) keep their sounds the same way and should work. MkI and MkII speak a different language and won't.
 
 ### How it works
 

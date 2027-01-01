@@ -9,8 +9,7 @@ Notes for whoever wants to build something for this amp. BOSS doesn't publish an
 | KL | [katana-linux](https://github.com/arthurcruzd/katana-linux) | KATANA-50 Gen 3 with a BT-DUAL |
 | KC | [katana-control](https://github.com/ghostbust555/katana-control) | a Gen 3 over USB |
 
-<!-- After the test on the amp: say here what held true and what didn't. -->
-I have not confirmed any of it on my own amp yet. What I could check without one is [at the end](#what-has-been-checked-here).
+Over Bluetooth I have used part of it on my own KATANA-50 Gen 3. What held true there, and what I could check without an amp, is [at the end](#what-has-been-checked-here).
 
 ## Messages
 
@@ -156,7 +155,15 @@ The BT-DUAL is an ordinary Bluetooth LE MIDI device and needs no special greetin
 | Service | `03B80E5A-EDE8-4B33-A751-6CE34EC4C700` |
 | Characteristic | `7772E5DB-3868-4112-A1A9-F2669D106BF3` |
 
-The button on the adapter starts `KATANA 3 Audio`, which plays music through the amp and carries no MIDI. The adapter holds one connection at a time, so the phone app has to be closed. It sends nothing back until the two are paired (all KL).
+The button on the adapter starts `KATANA 3 Audio`, which plays music through the amp and carries no MIDI. The adapter holds one connection at a time. It sends nothing back until the two are paired (all KL).
+
+What I saw on mine, from Windows 11:
+
+- Switching on messages fails with error `0F` until the two are paired. Pairing takes no code, a program can confirm it by itself.
+- Closing the app on the phone isn't enough. A phone that knows the adapter takes it the moment the amp is switched on, so its Bluetooth has to be off. Windows 11 can wait for a paired adapter the same way, with `GattSession.MaintainConnection`.
+- The adapter offers packets of 96 bytes but sends its answers three bytes at a time, a dozen packets every 15 ms at best. A whole sound takes about 5 s, and the part of it that you can hear, 2 s.
+- Reading all the stored channels often makes it hang: four times out of six in one evening, with one question on the way as well as with ten. The answers stop halfway and Windows drops the connection after 2 s of silence. The adapter may show up again within a minute, but mostly the amp says nothing until it has been switched off and on. It never happened while I was playing presets, which reads back only the sound that plays, and that went on for more than half an hour.
+- A question that ends in the middle of a four-digit number seems to get no answer. 32 bytes from `1C 40` of a stored channel: silence. 29 bytes from the same place: an answer.
 
 Messages longer than one packet are cut up the way the Bluetooth MIDI standard says. `T` is the time in milliseconds, 13 bits of it. The smallest packet has room for 20 bytes.
 
@@ -294,5 +301,7 @@ The rest says what pedals, footswitches and effect knobs control. This program p
 ## What has been checked here
 
 The map against the source code of KS (commit `e289ba5`), setting by setting. Of the 1540 settings in Layout.cs, 1523 are in both, and all 1523 have the same address, size and range. The other 17 are missing from KS: the solo delay, which a KATANA-100 ignores, and the positions of the effect knobs, which can't be written anyway. The sizes of all 80 blocks, the names of amps and effects, the frequencies and the nine orders of the chain are the same as well. Defaults were not part of this, KS doesn't list them.
+
+A KATANA-50 Gen 3 with a BT-DUAL. It says it is model 5 and has channels 1, 2, 5 and 6. Its sound can be read and written as described here, and presets sent that way sound the way they should. Not tried yet: saving into a channel, the messages about knobs and buttons, and USB.
 
 The map against Boss. "Chunky Brown", a factory sound of the Gen 3, put together from its settings with Layout.cs comes out byte for byte the same in all 29 blocks compared, defaults included. Two .tsl files exported from real amps have the same blocks, sizes and order as the ones written here.
